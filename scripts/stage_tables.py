@@ -23,8 +23,7 @@ if stage == "qc":
         b, a = j["summary"]["before_filtering"], j["summary"]["after_filtering"]
         rows.append(base(s) + [b["total_reads"], a["total_reads"], b["q30_rate"]*100, a["q30_rate"]*100,
             a["gc_content"]*100, j.get("duplication", {}).get("rate", 0)*100,
-            100*j.get("adapter_cutting", {}).get("adapter_trimmed_reads", 0)/b["total_reads"],
-            100*j.get("polyx_trimming", {}).get("total_polyx_trimmed_reads", 0)/b["total_reads"]])
+            100*j.get("adapter_cutting", {}).get("adapter_trimmed_reads", 0)/b["total_reads"]]) 
     w("qc_fastp.tsv", H + ["reads_before", "reads_after", "q30_before", "q30_after", "gc_after", "dup_pct", "adapter_pct"], rows)
 elif stage == "align":
     rows = []

@@ -33,7 +33,7 @@ Doze bibliotecas de RNA-Seq de pupas, quatro grupos de três réplicas biológic
 Contrastes pré-definidos (`assets/contrasts.tsv`): Benzamidine, SKTI e GORE3 contra Control, e GORE3 contra SKTI. A corrida de sequenciamento (`lote`) entra no modelo como covariável técnica. **O lote é parcialmente confundido com o tratamento**: `run2` contém apenas as bibliotecas 7, 8 (Benzamidine) e 13 (SKTI); Control e GORE3 estão inteiramente em `run1`. O efeito de lote só é, portanto, estimável a partir de Benzamidine e SKTI.
 
 ### 2.3 Controle de qualidade e trimagem (etapa 1)
-Qualidade das leituras brutas: FastQC. Remoção de adaptadores (detecção automática para leituras pareadas), filtragem por qualidade (Phred ≥ 20 nas bases qualificadas) e comprimento mínimo de 50 pb: fastp 1.0.1 (`--detect_adapter_for_pe --trim_poly_g`). Relatórios agregados com MultiQC.
+Qualidade das leituras brutas: FastQC. Remoção de adaptadores (detecção automática para leituras pareadas), filtragem por qualidade (Phred ≥ 20 nas bases qualificadas) e comprimento mínimo de 50 pb: fastp 1.0.1 (`--detect_adapter_for_pe --trim_poly_g`; o JSON do fastp 1.0.1 não reporta a fração de leituras com poly-G, então essa métrica não é avaliada). Relatórios agregados com MultiQC.
 
 ### 2.4 Genoma e anotação
 Montagem e anotação NCBI RefSeq `GCF_050436995.1` (ilAntGemm2), as mesmas do transcriptoma de lagarta. O GFF3 foi convertido em GTF (gffread) e as linhas de transcritos sem `gene_id` (genes "LOC" sem mRNA intermediário) tiveram o `gene_id` corrigido. Para as pupas foram reaproveitados o GTF corrigido, o índice STAR e o índice Salmon já construídos para a lagarta (mesmo genoma, leituras de 151 pb).
@@ -63,13 +63,13 @@ Nextflow (26.04.6, sintaxe estrita), ambientes micromamba com versões fixadas (
 
 ### 3.1 Qualidade das leituras e trimagem ✅
 
-Os 12 pares de FASTQ foram processados sem falhas (26 tarefas, 8 min 18 s). Após a trimagem restaram de **44,0 M** (biblioteca 13) a **65,0 M** (biblioteca 18) leituras (R1+R2) por amostra, e o fastp reteve **98,2–99,0 %** das leituras de entrada; as contagens de entrada coincidem com as do relatório da Macrogen. A qualidade foi alta: **Q30 de 93,4–94,2 % antes e 94,8–96,2 % depois** da trimagem (Fig. 1, 2).
+Os 12 pares de FASTQ foram processados sem falhas (26 tarefas, 8 min 18 s). Após a trimagem restaram de **44,0 M** (biblioteca 13) a **65,0 M** (biblioteca 18) leituras (R1+R2) por amostra, e o fastp reteve **98,2–99,0 %** das leituras de entrada; as contagens de entrada coincidem com as do relatório da Macrogen. A qualidade foi alta: **Q30 de 93,4–95,4 % antes e 94,8–96,2 % depois** da trimagem (Fig. 1, 2).
 
 Três observações que seguem para as etapas seguintes (descritivas, sem interpretação causal):
 
 - **Efeito de corrida visível na qualidade base a base.** As bibliotecas de `run2` (7, 8, 13) têm Q30 maior (95,2–95,4 % antes; 96,2 % depois) que as de `run1` (93,4–94,2 % antes; 94,8–95,1 % depois), e menor fração de leituras com adaptador removido (20,5–29,0 % contra 28,7–40,7 % em `run1`). Isso confirma que o lote é uma covariável técnica real e reforça a necessidade de checá-lo no PCA (etapa 3).
 - **Duplicação estimada variável**, de 19,9 % (biblioteca 18) a 48,9 % (biblioteca 7); as mais altas são as duas bibliotecas Benzamidine 6 (47,8 %) e 7 (48,9 %), de corridas diferentes. A taxa do fastp é uma estimativa e não separa duplicação por PCR de alta expressão; não é critério de exclusão.
-- **GC por grupo.** O GC após trimagem variou de 47,0 % a 51,9 %: GORE3 tem os menores valores (47,0–48,1 %), SKTI e Control os maiores (49,0–51,9 %). A diferença acompanha o grupo, não a corrida (as amostras de `run1` e `run2` de um mesmo grupo se parecem). Pode refletir composição transcricional distinta; será revisitada após o alinhamento.
+- **GC por grupo.** O GC após trimagem variou de 47,0 % a 51,9 %: GORE3 tem os menores valores (47,0–48,1 %), os demais grupos ficam entre 49,0 % e 51,9 %. As três réplicas de GORE3 são todas de `run1`, então a diferença não pode ser separada do efeito de corrida com estes dados. Pode refletir composição transcricional distinta; será revisitada após o alinhamento.
 
 **Figura 1.** Leituras por biblioteca antes e depois do fastp (`figuras/01_qc/fig_qc1_reads.png`).
 **Figura 2.** Métricas de qualidade por biblioteca: Q30, duplicação, adaptadores e GC (`figuras/01_qc/fig_qc2_metricas.png`).
