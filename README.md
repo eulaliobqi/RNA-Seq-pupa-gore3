@@ -66,12 +66,15 @@ export PATH=~/miniforge3/envs/nf-core-env/bin:$PATH
 # 1. Conferir/editar os dois arquivos de desenho
 $EDITOR assets/samplesheet.tsv assets/contrasts.tsv
 
-# 2. Rodar por etapas (cada uma reaproveita a anterior com -resume)
+# 2. Rodar POR ETAPAS, conferindo cada uma antes da seguinte (roteiro e limiares em docs/ETAPAS.md)
 screen -S pupa
 nextflow run main.nf -profile debian,reuse_larva --until qc    -resume   # só QC + fastp (~1 h)
 nextflow run main.nf -profile debian,reuse_larva --until quant -resume   # + alinhamento, Salmon, QC de amostra
 nextflow run main.nf -profile debian,reuse_larva --until all   -resume   # + DE, enriquecimento, figuras
+python3 scripts/stage_report.py quant     # resumo compacto de uma etapa já rodada, para conferir
 ```
+
+Layout no servidor: `~/rna-seq-pupa/{fastq,md5,results,work,logs}` (o perfil `debian` já aponta `outdir` e `workDir` para lá).
 
 `-profile reuse_larva` reaproveita o índice STAR, o índice Salmon, o GTF e o `tx2gene` já construídos para a lagarta (mesmo genoma e mesmas leituras de 151 pb), economizando 1–2 h. Sem esse perfil, tudo é construído do zero.
 
@@ -163,7 +166,7 @@ Contrastes: Benzamidine, SKTI e GORE3 vs Control, mais GORE3 vs SKTI (`assets/co
 
 1. **Lote parcialmente confundido** — a corrida 2 só tem 7, 8 e 13. Control e GORE3 estão inteiros na corrida 1, então o termo `lote` é estimado apenas a partir de Benzamidine e SKTI (que têm amostras nas duas corridas). O modelo `~ lote + condition` é estimável (checado automaticamente), mas Benzamidine/SKTI vs Control dependem dessa correção: confira no PCA (`05_qc_amostra/`) se as amostras 7, 8, 13 se separam por corrida. Confirmar com a Macrogen (Silvia) flow cell/lane de cada entrega.
 2. **Amostra 18** — era "FatBody" no projeto da lagarta; aqui está como GORE3 (pupa). Confirmar o tecido.
-3. **Conferir o md5** dos 24 FASTQ copiados para o servidor contra `fastq/md5_macrogen*.txt`.
+3. ~~Integridade dos FASTQ~~ — **feito em 11/12/2026**: 24/24 md5 conferidos no servidor (45,37 GB).
 
 ## 5. Roteiro (fora do escopo da v0.1)
 
@@ -183,7 +186,8 @@ bin/                    scripts R/Python/awk (um por etapa)
 envs/                   ambientes micromamba pinados
 assets/                 samplesheet, contrasts, config do MultiQC
 tests/                  dados sintéticos + teste de fumaça dos scripts R
-docs/                   notas de método e decisões
+docs/ETAPAS.md          roteiro de execução em etapas e portões de conferência
+scripts/stage_report.py resumo de QC por etapa (só leitura)
 ```
 
 ### Teste rápido dos scripts (sem Nextflow, sem dados reais)
