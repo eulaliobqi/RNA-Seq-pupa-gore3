@@ -15,7 +15,7 @@ if (stage == "qc") {
   sv(ggplot(l, aes(sample, reads, fill = condition, alpha = etapa)) + geom_col(position = "identity") + fill +
        scale_alpha_manual(values = c("Antes do fastp" = .35, "Depois do fastp" = 1), name = NULL) +
        labs(x = "Biblioteca", y = "Reads (milhões, R1+R2)", title = "Reads por biblioteca antes e depois da trimagem") + th, "fig_qc1_reads")
-  m <- d |> select(sample, condition, q30_after, dup_pct, adapter_pct, gc_after) |> pivot_longer(c(q30_after, dup_pct, adapter_pct, gc_after)) |>
+  m <- d |> select(sample, condition, lote, q30_after, dup_pct, adapter_pct, gc_after) |> pivot_longer(c(q30_after, dup_pct, adapter_pct, gc_after)) |>
     mutate(name = recode(name, q30_after = "Q30 após trimagem (%)", dup_pct = "Duplicação estimada (%)", adapter_pct = "Reads com adaptador removido (%)", gc_after = "GC (%)"))
   sv(ggplot(m, aes(sample, value, colour = condition, shape = lote)) + geom_point(size = 3) + facet_wrap(~name, scales = "free_y") +
        scale_colour_manual(values = pal, name = "Grupo") + labs(x = "Biblioteca", y = NULL, shape = "Corrida", title = "Métricas de qualidade (fastp)") + th, "fig_qc2_metricas", 10, 6.5)
