@@ -86,7 +86,7 @@ As 12 bibliotecas foram alinhadas ao genoma com o STAR (2-pass). Cada biblioteca
 **Figura 3.** Composição do mapeamento STAR por biblioteca (`figuras/02_alinhamento/fig_align1_mapeamento.png`).
 **Figura 4.** Fração de leituras na orientação reversa por biblioteca, com os limiares 0,2 e 0,8 (`figuras/02_alinhamento/fig_align2_strandedness.png`).
 
-**Execução.** Quatro alinhamentos (amostras 4, 13 e 16, esta três vezes) foram interrompidos por falhas do processo do STAR (SIGILL na 4; SIGSEGV na 16 e 13) e repetidos automaticamente até concluir, sem alteração de parâmetros ou de dados de entrada. As falhas foram aleatórias, não ligadas a uma amostra (a 4 e a 13 concluíram na repetição; o FASTQ trimado da 16 passou na checagem de integridade). O servidor tem uma CPU Intel Core i9-14900KF, modelo com instabilidade de hardware conhecida; **a causa não foi confirmada**. Como verificação de reprodutibilidade, uma amostra concluída deve ser realinhada e comparada (`flagstat` e md5 do BAM) antes do uso dos BAMs em análises posteriores. *(⏳ pendente)*
+**Execução.** Três amostras (4, 13 e 16) tiveram o processo do STAR interrompido ao menos cinco vezes no total (SIGILL na 4; SIGSEGV na 16, três vezes; a 13 também falhou, tipo de sinal não registrado) e foram repetidas automaticamente até concluir, sem alteração de parâmetros ou de dados de entrada. As falhas pareceram aleatórias (todas concluíram em nova tentativa; o FASTQ trimado da 16 passou na checagem de integridade). O servidor tem uma CPU Intel Core i9-14900KF, modelo com instabilidade de hardware conhecida; **a causa não foi confirmada**. Como verificação de reprodutibilidade, uma amostra concluída deve ser realinhada e comparada (`flagstat` e md5 do BAM) antes do uso dos BAMs em análises posteriores. *(⏳ pendente)*
 
 **Decisão do portão 2:** todas as amostras passam (alinhamento único ≥ 70 %; consenso ISR). Etapa 3 liberada.
 
@@ -105,7 +105,7 @@ As 12 bibliotecas foram alinhadas ao genoma com o STAR (2-pass). Cada biblioteca
 3. **Biblioteca 18** estava como "FatBody" no transcriptoma de lagarta e aqui é GORE3; confirmar o tecido de origem.
 4. **Anotação funcional emprestada da lagarta** (mesmo genoma): cobertura GO/KO limitada à de um inseto não-modelo.
 5. **Fora do escopo desta versão:** splicing diferencial, coexpressão (WGCNA, instável com 12 amostras), lncRNA e fatores de transcrição.
-6. **Estabilidade do servidor:** cinco falhas aleatórias do STAR na etapa 2 (seção 3.2); reprodutibilidade do alinhamento ainda não verificada.
+6. **Estabilidade do servidor:** ao menos cinco falhas do STAR na etapa 2, em três amostras (seção 3.2); reprodutibilidade do alinhamento ainda não verificada.
 7. Limiares de QC do `stage_report.py` são valores de referência do autor do pipeline, ainda não calibrados com estes dados.
 
 ## Referências
