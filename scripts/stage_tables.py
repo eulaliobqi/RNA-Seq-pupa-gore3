@@ -25,7 +25,7 @@ if stage == "qc":
             a["gc_content"]*100, j.get("duplication", {}).get("rate", 0)*100,
             100*j.get("adapter_cutting", {}).get("adapter_trimmed_reads", 0)/b["total_reads"],
             100*j.get("polyx_trimming", {}).get("total_polyx_trimmed_reads", 0)/b["total_reads"]])
-    w("qc_fastp.tsv", H + ["reads_before", "reads_after", "q30_before", "q30_after", "gc_after", "dup_pct", "adapter_pct", "polyx_pct"], rows)
+    w("qc_fastp.tsv", H + ["reads_before", "reads_after", "q30_before", "q30_after", "gc_after", "dup_pct", "adapter_pct"], rows)
 elif stage == "align":
     rows = []
     for s in order:
