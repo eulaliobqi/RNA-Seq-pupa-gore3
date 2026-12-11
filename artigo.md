@@ -2,12 +2,12 @@
 
 > **Documento vivo.** Escrito junto com a análise: cada etapa do pipeline só entra em *Resultados* depois de executada **e conferida**. Seções marcadas ⏳ ainda não têm dado. Números vêm de `results/` no servidor e das tabelas em `figuras/*/tabelas/`; nenhum valor é preenchido de memória.
 >
-> Última atualização: 11/12/2026 · Pipeline v0.1.0 · Estado: etapa 1 (QC) concluída e conferida; etapa 2 (alinhamento) em execução.
+> Última atualização: 11/12/2026 · Pipeline v0.1.0 · Estado: etapas 1 (QC) e 2 (alinhamento) concluídas; etapa 3 (quantificação) a lançar.
 
 | Etapa | `--until` | Estado | Figuras |
 |---|---|---|---|
 | 1. QC e trimagem | `qc` | ✅ concluída (11/12/2026) | `figuras/01_qc/` |
-| 2. Alinhamento e strandedness | `align` | 🔄 em execução | `figuras/02_alinhamento/` |
+| 2. Alinhamento e strandedness | `align` | ✅ concluída (11/12/2026) | `figuras/02_alinhamento/` |
 | 3. Quantificação e QC de amostra | `quant` | ⏳ | `figuras/03_quantificacao/` |
 | 4. Expressão diferencial | `de` | ⏳ | `figuras/04_de/` |
 | 5. Enriquecimento e figuras finais | `all` | ⏳ | `figuras/05_enriquecimento/` |
@@ -77,9 +77,18 @@ Relatório completo: `figuras/01_qc/multiqc_report.html`.
 
 **Decisão do portão 1:** todas as 12 bibliotecas passam nos limiares de referência (≥ 90 % de leituras retidas; Q30 ≥ 90 %). *Conferência humana do MultiQC: ⏳ pendente.*
 
-### 3.2 Alinhamento e strandedness 🔄
+### 3.2 Alinhamento e strandedness ✅
 
-⏳ STAR em execução. A preencher: leituras únicas/múltiplas/curtas por amostra (Fig. 3), consenso de strandedness (esperado reverse/`ISR`) (Fig. 4).
+As 12 bibliotecas foram alinhadas ao genoma com o STAR (2-pass). Cada biblioteca tem de **22,0 M** (biblioteca 13) a **32,5 M** (biblioteca 18) pares de leituras de entrada. O mapeamento foi homogêneo: **86,1–91,1 % de leituras com alinhamento único**, 2,0–3,2 % em múltiplos loci e 6,0–9,2 % não mapeadas por serem curtas demais; a taxa de erro por base ficou em 1,07–1,32 % (Fig. 3). Os menores valores de alinhamento único são das bibliotecas 18 (86,1 %) e 12 (86,3 %), que são também as de maior fração de leituras curtas (9,2 % e 7,4 %); nenhuma amostra se afasta das demais, e as bibliotecas de `run2` (7, 8, 13: 87,5–89,6 %) ficam dentro da faixa de `run1`.
+
+**Strandedness.** Em todas as 12 bibliotecas a esmagadora maioria das leituras atribuídas a genes está na orientação reversa: **98,9–99,3 %** das atribuídas em `-s 1` ou `-s 2` caem em `-s 2`, e apenas 0,6–1,0 % das leituras são atribuídas na orientação direta. O consenso é **reverse (Salmon `ISR`)**, o esperado para TruSeq Stranded mRNA, e não houve divergência entre amostras (Fig. 4). Nessa orientação, 84,8–91,0 % das leituras alinhadas são atribuídas a genes (featureCounts, apenas como teste de fita; a quantificação final vem do Salmon, etapa 3).
+
+**Figura 3.** Composição do mapeamento STAR por biblioteca (`figuras/02_alinhamento/fig_align1_mapeamento.png`).
+**Figura 4.** Fração de leituras na orientação reversa por biblioteca, com os limiares 0,2 e 0,8 (`figuras/02_alinhamento/fig_align2_strandedness.png`).
+
+**Execução.** Quatro alinhamentos (amostras 4, 13 e 16, esta três vezes) foram interrompidos por falhas do processo do STAR (SIGILL na 4; SIGSEGV na 16 e 13) e repetidos automaticamente até concluir, sem alteração de parâmetros ou de dados de entrada. As falhas foram aleatórias, não ligadas a uma amostra (a 4 e a 13 concluíram na repetição; o FASTQ trimado da 16 passou na checagem de integridade). O servidor tem uma CPU Intel Core i9-14900KF, modelo com instabilidade de hardware conhecida; **a causa não foi confirmada**. Como verificação de reprodutibilidade, uma amostra concluída deve ser realinhada e comparada (`flagstat` e md5 do BAM) antes do uso dos BAMs em análises posteriores. *(⏳ pendente)*
+
+**Decisão do portão 2:** todas as amostras passam (alinhamento único ≥ 70 %; consenso ISR). Etapa 3 liberada.
 
 ### 3.3 Quantificação e QC de amostra ⏳
 ### 3.4 Expressão diferencial ⏳
@@ -96,7 +105,8 @@ Relatório completo: `figuras/01_qc/multiqc_report.html`.
 3. **Biblioteca 18** estava como "FatBody" no transcriptoma de lagarta e aqui é GORE3; confirmar o tecido de origem.
 4. **Anotação funcional emprestada da lagarta** (mesmo genoma): cobertura GO/KO limitada à de um inseto não-modelo.
 5. **Fora do escopo desta versão:** splicing diferencial, coexpressão (WGCNA, instável com 12 amostras), lncRNA e fatores de transcrição.
-6. Limiares de QC do `stage_report.py` são valores de referência do autor do pipeline, ainda não calibrados com estes dados.
+6. **Estabilidade do servidor:** cinco falhas aleatórias do STAR na etapa 2 (seção 3.2); reprodutibilidade do alinhamento ainda não verificada.
+7. Limiares de QC do `stage_report.py` são valores de referência do autor do pipeline, ainda não calibrados com estes dados.
 
 ## Referências
 
@@ -116,3 +126,4 @@ Só trabalhos cuja existência foi verificada no PubMed. Para decoy-aware (Salmo
 | Data | Mudança |
 |---|---|
 | 11/12/2026 | Criação; Métodos completos; Resultados 3.1 (QC) com figuras 1–2. |
+| 11/12/2026 | Resultados 3.2 (alinhamento e strandedness), figuras 3–4; registro das falhas do STAR. |
