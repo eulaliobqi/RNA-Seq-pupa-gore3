@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Gera tabelas + figuras de uma etapa e copia figuras já produzidas pelo pipeline.
-# Uso (no servidor): micromamba run -n pupa-r bash scripts/make_figures.sh {qc|align|quant|de} [RESULTS] [FIGDIR]
+# Uso (no servidor): micromamba run -n pupa-r bash scripts/make_figures.sh {qc|align|quant|de}  -> ~/rna-seq-pupa/figuras/ (copiar depois para figuras/ do repo)
 set -euo pipefail
-S=$1; R=${2:-$HOME/rna-seq-pupa/results}; H=$(cd "$(dirname "$0")/.." && pwd); F=${3:-$H/figuras}
+S=$1; R=${2:-$HOME/rna-seq-pupa/results}; H=$(cd "$(dirname "$0")/.." && pwd); F=${3:-$HOME/rna-seq-pupa/figuras}
 case $S in qc) D=01_qc;; align) D=02_alinhamento;; quant) D=03_quantificacao;; de) D=04_de;; esac
 mkdir -p "$F/$D/tabelas"
 if [ "$S" != de ]; then
