@@ -1,0 +1,20 @@
+name: pupa-r
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base>=4.3
+  - bioconductor-deseq2>=1.42
+  - bioconductor-apeglm
+  - r-ashr
+  - bioconductor-tximport>=1.30
+  - bioconductor-edger>=4.0
+  - bioconductor-limma
+  - bioconductor-go.db
+  - bioconductor-goseq
+  - bioconductor-fgsea
+  - r-ggplot2
+  - r-ggrepel
+  - r-pheatmap
+  - r-matrixstats
+  - r-optparse
+  - r-dplyr
+  - r-readr

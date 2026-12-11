@@ -1,0 +1,9 @@
+results/
+work/
+.nextflow*
+*.fastq.gz
+*.bam
+*.rds
+*.log
+__pycache__/
+.Rhistory

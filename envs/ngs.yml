@@ -1,0 +1,11 @@
+name: pupa-ngs
+channels: [conda-forge, bioconda]
+dependencies:
+  - fastp=1.0.1
+  - fastqc=0.12.1
+  - multiqc>=1.25
+  - star=2.7.11b
+  - samtools>=1.20
+  - subread>=2.0.6
+  - gffread>=0.12.7
+  - python=3.11

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Se usar este pipeline, cite-o como abaixo."
+title: "RNA-Seq-pupa-gore3: pipeline Nextflow para RNA-Seq de pupas de Anticarsia gemmatalis"
+type: software
+version: 0.1.0
+authors:
+  - family-names: Santos
+    given-names: Eulalio
+    affiliation: "Universidade Federal de Viçosa (UFV)"
+repository-code: "https://github.com/eulaliobqi/RNA-Seq-pupa-gore3"
+license: MIT

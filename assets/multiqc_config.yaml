@@ -1,0 +1,15 @@
+title: "RNA-Seq pupa — Anticarsia gemmatalis (GORE3)"
+subtitle: "Macrogen/Illumina PE151, TruSeq stranded mRNA"
+extra_fn_clean_exts:
+  - ".trimmed"
+  - ".fastp"
+  - ".Log.final"
+fn_clean_exts:
+  - "_1"
+  - "_2"
+module_order:
+  - fastqc
+  - fastp
+  - star
+  - featurecounts
+  - salmon
