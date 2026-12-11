@@ -4,7 +4,7 @@ Pipeline **Nextflow DSL2** para o RNA-Seq bulk de **pupas de *Anticarsia gemmata
 
 É o projeto-irmão do transcriptoma da lagarta (GORE3 / SKTI / benzamidina): mesmo genoma, mesma anotação, mesma estatística — adaptado para as pupas e atualizado com as boas práticas atuais.
 
-> **Status:** v0.1.0 — pipeline escrito e validado (`nextflow lint` limpo; scripts R testados com dados sintéticos). **Ainda não rodado nos dados reais.** Pendência bloqueante: o mapeamento *amostra → tratamento* (ver [Pendências](#pendências-antes-de-rodar-a-de)).
+> **Status:** v0.1.0 — pipeline escrito e validado (`nextflow lint` limpo; scripts R testados com dados sintéticos). **Ainda não rodado nos dados reais.** Desenho experimental definido (ver [seção 4](#4-desenho-experimental-e-pendências)).
 
 ---
 
@@ -81,7 +81,7 @@ nextflow run main.nf -profile debian,reuse_larva --until all   -resume   # + DE,
 |---|---|
 | `sample` | ID da biblioteca (o número do tubo Macrogen) |
 | `fastq_1`, `fastq_2` | caminhos absolutos dos FASTQ R1/R2 |
-| `condition` | grupo experimental (`Control`, `Benzamidine`, `SKTI`, `GORE3`…); `NA` enquanto não definido |
+| `condition` | grupo experimental (`Control`, `Benzamidine`, `SKTI`, `GORE3`); `NA` bloqueia `--until de/all` |
 | `lote` | corrida de sequenciamento (`run1_20261109`, `run2_20261112`) — entra no modelo como covariável |
 | `include` | `1` inclui, `0` exclui a amostra da análise |
 
@@ -150,13 +150,20 @@ Só estão listados trabalhos cuja existência foi verificada no PubMed.
 
 ---
 
-## 4. Pendências antes de rodar a DE
+## 4. Desenho experimental e pendências
 
-1. **Mapeamento amostra → tratamento** — não existe em nenhum arquivo do projeto. Só se sabe que 7 e 8 = benzamidina e 13 = SKTI. Preencher a coluna `condition` (o validador **bloqueia** `--until de/all` enquanto houver `NA`).
-2. **Confundimento lote × tratamento** — a 1ª entrega (09/11) e a 2ª (12/11) são corridas diferentes e a 2ª contém só 3 amostras (7, 8, 13). Se tratamento e lote coincidirem, o efeito não é recuperável; o validador e o DESeq2 avisam. Confirmar com a Macrogen (Silvia) flow cell/lane de cada entrega.
-3. **Nº de réplicas** — com 12 bibliotecas é preciso confirmar 3 por grupo; grupos com < 3 geram aviso de baixo poder.
-4. **Amostra 18** — era "FatBody" no projeto da lagarta; confirmar se é pupa-corpo inteiro ou outro tecido antes de incluí-la no desenho.
-5. **Cópia dos FASTQ para o servidor** — `18_1.fastq.gz` ainda não chegou em `/home/eulalio/rna-seq-pupa/` (conferir com `md5` contra `fastq/md5_macrogen*.txt`).
+| Grupo | Bibliotecas | Corrida (lote) |
+|---|---|---|
+| Control | 2, 3, 4 | run1 (09/11) |
+| Benzamidine | 6 · 7, 8 | run1 · run2 (12/11) |
+| SKTI | 11, 12 · 13 | run1 · run2 |
+| GORE3 | 15, 16, 18 | run1 |
+
+Contrastes: Benzamidine, SKTI e GORE3 vs Control, mais GORE3 vs SKTI (`assets/contrasts.tsv`).
+
+1. **Lote parcialmente confundido** — a corrida 2 só tem 7, 8 e 13. Control e GORE3 estão inteiros na corrida 1, então o termo `lote` é estimado apenas a partir de Benzamidine e SKTI (que têm amostras nas duas corridas). O modelo `~ lote + condition` é estimável (checado automaticamente), mas Benzamidine/SKTI vs Control dependem dessa correção: confira no PCA (`05_qc_amostra/`) se as amostras 7, 8, 13 se separam por corrida. Confirmar com a Macrogen (Silvia) flow cell/lane de cada entrega.
+2. **Amostra 18** — era "FatBody" no projeto da lagarta; aqui está como GORE3 (pupa). Confirmar o tecido.
+3. **Conferir o md5** dos 24 FASTQ copiados para o servidor contra `fastq/md5_macrogen*.txt`.
 
 ## 5. Roteiro (fora do escopo da v0.1)
 
