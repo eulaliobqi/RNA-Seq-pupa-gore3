@@ -2,13 +2,13 @@
 
 > **Documento vivo.** Escrito junto com a análise: cada etapa do pipeline só entra em *Resultados* depois de executada **e conferida**. Seções marcadas ⏳ ainda não têm dado. Números vêm de `results/` no servidor e das tabelas em `figuras/*/tabelas/`; nenhum valor é preenchido de memória.
 >
-> Última atualização: 11/12/2026 · Pipeline v0.1.0 · Estado: etapas 1 (QC) e 2 (alinhamento) concluídas; etapa 3 (quantificação) a lançar.
+> Última atualização: 12/12/2026 · Pipeline v0.1.0 · Estado: etapas 1 (QC), 2 (alinhamento) e 3 (quantificação) concluídas; etapa 4 (expressão diferencial) aguarda liberação.
 
 | Etapa | `--until` | Estado | Figuras |
 |---|---|---|---|
 | 1. QC e trimagem | `qc` | ✅ concluída (11/12/2026) | `figuras/01_qc/` |
 | 2. Alinhamento e strandedness | `align` | ✅ concluída (11/12/2026) | `figuras/02_alinhamento/` |
-| 3. Quantificação e QC de amostra | `quant` | ⏳ | `figuras/03_quantificacao/` |
+| 3. Quantificação e QC de amostra | `quant` | ✅ concluída (12/12/2026) | `figuras/03_quantificacao/` |
 | 4. Expressão diferencial | `de` | ⏳ | `figuras/04_de/` |
 | 5. Enriquecimento e figuras finais | `all` | ⏳ | `figuras/05_enriquecimento/` |
 
@@ -86,11 +86,29 @@ As 12 bibliotecas foram alinhadas ao genoma com o STAR (2-pass). Cada biblioteca
 **Figura 3.** Composição do mapeamento STAR por biblioteca (`figuras/02_alinhamento/fig_align1_mapeamento.png`).
 **Figura 4.** Fração de leituras na orientação reversa por biblioteca, com os limiares 0,2 e 0,8 (`figuras/02_alinhamento/fig_align2_strandedness.png`).
 
-**Execução.** Três amostras (4, 13 e 16) tiveram o processo do STAR interrompido ao menos cinco vezes no total (SIGILL na 4; SIGSEGV na 16, três vezes; a 13 também falhou, tipo de sinal não registrado) e foram repetidas automaticamente até concluir, sem alteração de parâmetros ou de dados de entrada. As falhas pareceram aleatórias (todas concluíram em nova tentativa; o FASTQ trimado da 16 passou na checagem de integridade). O servidor tem uma CPU Intel Core i9-14900KF, modelo com instabilidade de hardware conhecida; **a causa não foi confirmada**. Como verificação de reprodutibilidade, uma amostra concluída deve ser realinhada e comparada (`flagstat` e md5 do BAM) antes do uso dos BAMs em análises posteriores. *(⏳ pendente)*
+**Execução.** Três amostras (4, 13 e 16) tiveram o processo do STAR interrompido ao menos cinco vezes no total (SIGILL na 4; SIGSEGV na 16, três vezes; a 13 também falhou, tipo de sinal não registrado) e foram repetidas automaticamente até concluir, sem alteração de parâmetros ou de dados de entrada. As falhas pareceram aleatórias (todas concluíram em nova tentativa; o FASTQ trimado da 16 passou na checagem de integridade). O servidor tem uma CPU Intel Core i9-14900KF, modelo com instabilidade de hardware conhecida; **a causa não foi confirmada**. Como verificação, os 12 BAMs passaram em `samtools quickcheck` e `flagstat`, e o STAR foi reexecutado com os mesmos comandos e FASTQ trimados nas amostras 4, 13, 16 (as que haviam falhado) e 2 (controle): os registros de alinhamento (corpo do BAM, md5), o `SJ.out.tab` e o `Log.final.out` foram idênticos aos originais. Na etapa 3 o alinhamento foi refeito nas 12 amostras (seção 3.3) e os 12 BAMs novos também foram idênticos aos verificados.
 
 **Decisão do portão 2:** todas as amostras passam (alinhamento único ≥ 70 %; consenso ISR). Etapa 3 liberada.
 
-### 3.3 Quantificação e QC de amostra ⏳
+### 3.3 Quantificação e QC de amostra ✅
+
+**Quantificação.** O Salmon quantificou as 12 bibliotecas contra o transcriptoma do genoma de referência, com **87,0–91,2 %** dos fragmentos mapeados (biblioteca 13 a menor, 3 a maior; 22,0 M a 32,5 M fragmentos por biblioteca). Os valores de `run2` (7, 8, 13: 87,0–89,6 %) ficam dentro da faixa de `run1`. Como verificação cruzada, o featureCounts atribuiu **84,8–90,9 %** das leituras alinhadas a genes (Fig. 5, 6). Agregado a gene com o tximport, a matriz tem **15.773 genes**; 14.353 têm ao menos uma contagem em alguma amostra e **12.208** têm ≥ 10 contagens em pelo menos três amostras (aproximação do filtro da seção 2.9). Cada biblioteca detecta de 12.259 (biblioteca 3) a 13.106 (biblioteca 15) genes com contagem > 0. As contagens gene a gene de Salmon (tximport) e featureCounts concordam bem em cada amostra (correlação de Pearson de log2(contagem + 1) de 0,948 a 0,972).
+
+**QC de amostra.** Nenhuma amostra foi removida. No PCA sobre os 500 genes mais variáveis (VST, sem uso do desenho), as réplicas agrupam por tratamento (Fig. 7, 8):
+
+- **PC1** separa Control (−83,6 a −80,4) de Benzamidine (+68,4 a +74,6); SKTI e GORE3 ocupam posições intermediárias. A correlação de Spearman entre amostras (VST de todos os genes) é alta em Benzamidine (0,982–0,985), em SKTI 12 e 13 (0,984), em Control 2 e 3 (0,957) e em GORE3 15 e 16 (0,963).
+- **Biblioteca 18 (GORE3)** é a que mais se afasta do próprio grupo: PC2 = +80,7 contra +47,6 e +54,3 de 15 e 16, e correlação de 0,849 e 0,864 com elas (0,87 com as bibliotecas 2, 12 e 13). **Biblioteca 11 (SKTI)** também fica distante de 12 e 13 (0,936 e 0,939; PC1 = +17,1 contra −35,5 e −40,0). Essas duas observações são descritivas: o tecido de origem da biblioteca 18 ainda não foi confirmado (seção 5, item 3) e não há, até aqui, justificativa técnica para excluí-las.
+- **Lote.** As bibliotecas de `run2` não formam grupo à parte: Benzamidine 7 e 8 (`run2`) correlacionam 0,982–0,985 com a 6 (`run1`), e SKTI 13 (`run2`) 0,984 com a 12 (`run1`). Com estes dados o efeito de corrida é pequeno frente ao de tratamento, mas só é estimável a partir de Benzamidine e SKTI (seção 2.2).
+- **Distância de Cook máxima** por amostra: 48,3 (biblioteca 6) a 297,2 (biblioteca 3); 297,0 na 4. Não há limiar de referência calibrado para estes dados; os valores servem para comparar as amostras entre si e serão reavaliados no DESeq2 (etapa 4).
+
+**Figura 5.** Fragmentos mapeados e % mapeada no Salmon por biblioteca (`figuras/03_quantificacao/fig_quant1_salmon.png`).
+**Figura 6.** Fração de leituras atribuídas a genes no featureCounts (`figuras/03_quantificacao/fig_quant2_featurecounts.png`).
+**Figura 7.** PCA das 12 bibliotecas, coloridas por tratamento e com símbolo por lote (`figuras/03_quantificacao/pca_amostras.png`).
+**Figura 8.** Mapa de distâncias entre amostras (`figuras/03_quantificacao/distancia_amostras.png`).
+
+**Execução.** A etapa 3 foi executada em 12/12/2026 (1 h 50 min). O `-resume` não reaproveitou o cache do fastp (causa não identificada), de modo que fastp e STAR foram refeitos nas 12 amostras. Quatro tarefas falharam e foram repetidas automaticamente: o fastp encerrou com SIGSEGV (código 139) nas bibliotecas 11, 12, 16 e 4 e concluiu na nova tentativa; as falhas aleatórias, portanto, não são exclusivas do STAR, o que reforça a suspeita de instabilidade da máquina (seção 3.2). Os 12 BAMs resultantes são idênticos (corpo, md5) aos verificados na etapa 2.
+
+**Decisão do portão 3:** `stage_report.py quant` não emitiu alertas. *Conferência humana das figuras: ⏳ pendente.* A etapa 4 (expressão diferencial) só segue com liberação explícita.
 ### 3.4 Expressão diferencial ⏳
 ### 3.5 Enriquecimento funcional ⏳
 
@@ -105,7 +123,7 @@ As 12 bibliotecas foram alinhadas ao genoma com o STAR (2-pass). Cada biblioteca
 3. **Biblioteca 18** estava como "FatBody" no transcriptoma de lagarta e aqui é GORE3; confirmar o tecido de origem.
 4. **Anotação funcional emprestada da lagarta** (mesmo genoma): cobertura GO/KO limitada à de um inseto não-modelo.
 5. **Fora do escopo desta versão:** splicing diferencial, coexpressão (WGCNA, instável com 12 amostras), lncRNA e fatores de transcrição.
-6. **Estabilidade do servidor:** ao menos cinco falhas do STAR na etapa 2, em três amostras (seção 3.2); reprodutibilidade do alinhamento ainda não verificada.
+6. **Estabilidade do servidor:** ao menos cinco falhas do STAR na etapa 2, em três amostras (seção 3.2), e quatro falhas do fastp na etapa 3 (seção 3.3). Todas concluíram em nova tentativa e a reprodutibilidade dos BAMs foi verificada (seções 3.2 e 3.3); a causa segue não confirmada.
 7. Limiares de QC do `stage_report.py` são valores de referência do autor do pipeline, ainda não calibrados com estes dados.
 
 ## Referências
@@ -127,3 +145,4 @@ Só trabalhos cuja existência foi verificada no PubMed. Para decoy-aware (Salmo
 |---|---|
 | 11/12/2026 | Criação; Métodos completos; Resultados 3.1 (QC) com figuras 1–2. |
 | 11/12/2026 | Resultados 3.2 (alinhamento e strandedness), figuras 3–4; registro das falhas do STAR. |
+| 12/12/2026 | Resultados 3.3 (quantificação e QC de amostra), figuras 5–8; verificação de reprodutibilidade dos BAMs na seção 3.2. |
