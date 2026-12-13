@@ -2,15 +2,16 @@
 
 > **Documento vivo.** Escrito junto com a análise: cada etapa do pipeline só entra em *Resultados* depois de executada **e conferida**. Seções marcadas ⏳ ainda não têm dado. Números vêm de `results/` no servidor e das tabelas em `figuras/*/tabelas/`; nenhum valor é preenchido de memória.
 >
-> Última atualização: 12/12/2026 · Pipeline v0.1.0 · Estado: etapas 1 (QC), 2 (alinhamento) e 3 (quantificação) concluídas; etapa 4 (expressão diferencial) aguarda liberação.
+> Última atualização: 13/12/2026 · Pipeline v0.1.0 · Estado: etapas 1–5 e camadas complementares (sensibilidade, fatores de transcrição, WGCNA, lncRNA, splicing) executadas; Resultados 3.4–3.11 escritos. Faltam Resumo, Introdução, Discussão e a conferência humana das figuras.
 
 | Etapa | `--until` | Estado | Figuras |
 |---|---|---|---|
 | 1. QC e trimagem | `qc` | ✅ concluída (11/12/2026) | `figuras/01_qc/` |
 | 2. Alinhamento e strandedness | `align` | ✅ concluída (11/12/2026) | `figuras/02_alinhamento/` |
 | 3. Quantificação e QC de amostra | `quant` | ✅ concluída (12/12/2026) | `figuras/03_quantificacao/` |
-| 4. Expressão diferencial | `de` | ⏳ | `figuras/04_de/` |
-| 5. Enriquecimento e figuras finais | `all` | ⏳ | `figuras/05_enriquecimento/` |
+| 4. Expressão diferencial | `de` | ✅ executada (12/12/2026) | `figuras/04_de/` |
+| 5. Enriquecimento e figuras finais | `all` | ✅ executada (12/12/2026) | `figuras/05_enriquecimento/` |
+| Camadas complementares | `scripts/run_extras.sh` | ✅ executadas (12–13/12/2026) | `figuras/06_extras/` |
 
 ---
 
@@ -58,6 +59,21 @@ GO a partir da anotação eggNOG-mapper + InterProScan do proteoma da lagarta (m
 
 ### 2.11 Reprodutibilidade
 Nextflow (26.04.6, sintaxe estrita), ambientes micromamba com versões fixadas (`envs/`), sementes fixas, `sessionInfo()` e relatórios de execução salvos em `results/pipeline_info/`. Execução em etapas, cada uma conferida antes da seguinte (`docs/ETAPAS.md`). Código: <https://github.com/eulaliobqi/RNA-Seq-pupa-gore3>.
+
+### 2.12 Sensibilidade da DE
+Para medir a dependência dos resultados de uma réplica ou do modelo, a DE foi refeita (DESeq2, mesmo filtro de baixa expressão) em quatro cenários: completo (`~ lote + condition`), sem a biblioteca 18, sem a biblioteca 11 e sem o termo de lote (`~ condition`). Nesses cenários a lista de DE usa padj < 0,05 e |log2FC| ≥ 1 com o **log2FC não encolhido** (simplificação declarada: serve para comparar cenários entre si e não substitui a DE oficial da seção 2.9, por isso as contagens diferem das da seção 3.4). Para cada contraste reporta-se a fração dos genes DE do cenário completo que se mantém, o índice de Jaccard e a correlação dos log2FC.
+
+### 2.13 Fatores de transcrição
+Um gene é classificado como fator de transcrição (TF) se carrega um domínio Pfam/InterPro (InterProScan do proteoma representativo) associado, pelos mapeamentos pfam2go/interpro2go do EBI, a GO:0003700 (atividade de TF de ligação a DNA) ou a um descendente. Para cada conjunto de DE (up e down separados) testou-se depleção ou enriquecimento de TFs por Fisher bilateral (universo = genes testados), com correção BH entre os conjuntos e um controle por nulo pareado por decil de expressão média.
+
+### 2.14 Coexpressão (WGCNA)
+VST (`blind = FALSE`, com o offset de comprimento do tximport) dos genes com soma de contagens ≥ 10; efeito de lote removido da VST (`limma::removeBatchEffect`) preservando o tratamento. Rede *signed* (`TOMType = signed`), `minModuleSize` = 30, `mergeCutHeight` = 0,25, *soft power* escolhido por topologia livre de escala (alvo R² ≥ 0,80). Correlação de Pearson entre o autogene de cada módulo e o indicador de cada tratamento, com p de Student e correção BH sobre todos os pares módulo × tratamento. Enriquecimento de GO (ORA, `clusterProfiler::enricher`; BH; mínimo de 5 genes por termo; universo = genes da rede com anotação GO, 10.642) para os módulos com associação significativa (padj < 0,05) a algum grupo, usando a mesma anotação GO curada do enriquecimento da seção 2.10. Os nomes dos termos GO foram resolvidos com o `go-basic.obo` (release 26/07/2026). **Com 12 amostras a rede é exploratória.**
+
+### 2.15 lncRNA
+Montagem guiada por referência por biblioteca com StringTie (`--rf`) sobre os BAMs do STAR, união com `stringtie --merge`, comparação com a anotação (gffcompare) e seleção das classes `u` (intergênico) e `x` (antisense) com ≥ 200 nt; a classe intrônica `i` foi excluída por não ser distinguível de pré-mRNA em RNA-Seq de corpo total. Potencial codificante: CPC2. **Simplificação:** não houve filtro adicional de homologia proteica. Quantificação com StringTie `-e -B` e `prepDE.py`; DE com DESeq2 (mesmo desenho, LFC encolhido, padj < 0,05 e |log2FC| ≥ 1, filtro de soma de contagens).
+
+### 2.16 Splicing diferencial
+**rMATS** 4.3.0 (`-t paired`, `--readLength 151 --variable-read-length`, `--libType fr-firststrand`) e **MAJIQ** (build com `--strandness REVERSE`; `psi-coverage` e `deltapsi`) por contraste, ambos sobre os BAMs do STAR 2-pass (o transcriptoma de lagarta usou subjunc; a diferença de alinhador deve ser considerada ao comparar os dois). Para o MAJIQ o GFF3 foi gerado a partir do GTF corrigido (gffread) e as linhas `gene` foram acrescentadas por script (`bin/extras/gff_add_genes.py`). Evento significativo: rMATS com FDR < 0,05 e |ΔPSI| ≥ 0,1 (SE, A5SS, A3SS, MXE e RI, contagem de junções); MAJIQ com probabilidade de mudança ≥ 0,95 e |ΔPSI| ≥ 0,2. Os conjuntos de genes foram unidos e cruzados com os genes DE (up e down separados) por teste hipergeométrico unilateral de sobre-representação; o universo é o conjunto de genes da tabela da DE (12.207 linhas, inclusive 147 com padj indefinido; a DE em si testou 12.060).
 
 ## 3. Resultados
 
@@ -109,8 +125,101 @@ As 12 bibliotecas foram alinhadas ao genoma com o STAR (2-pass). Cada biblioteca
 **Execução.** A etapa 3 foi executada em 12/12/2026 (1 h 50 min). O `-resume` não reaproveitou o cache do fastp (causa não identificada), de modo que fastp e STAR foram refeitos nas 12 amostras. Quatro tarefas falharam e foram repetidas automaticamente: o fastp encerrou com SIGSEGV (código 139) nas bibliotecas 11, 12, 16 e 4 e concluiu na nova tentativa; as falhas aleatórias, portanto, não são exclusivas do STAR, o que reforça a suspeita de instabilidade da máquina (seção 3.2). Os 12 BAMs resultantes são idênticos (corpo, md5) aos verificados na etapa 2.
 
 **Decisão do portão 3:** `stage_report.py quant` não emitiu alertas. *Conferência humana das figuras: ⏳ pendente.* A etapa 4 (expressão diferencial) só segue com liberação explícita.
-### 3.4 Expressão diferencial ⏳
-### 3.5 Enriquecimento funcional ⏳
+### 3.4 Expressão diferencial ✅
+
+O DESeq2 testou **12.060 genes** (modelo `~ lote + condition`; o lote foi estimável porque `run2` tem Benzamidine e SKTI). Os genes DE (padj < 0,05 e |log2FC| ≥ 1) foram:
+
+| Contraste | DE | Up | Down | Jaccard com edgeR |
+|---|---:|---:|---:|---:|
+| Benzamidine vs Control | 4.071 | 2.111 | 1.960 | 0,835 |
+| SKTI vs Control | 2.511 | 1.303 | 1.208 | 0,669 |
+| GORE3 vs Control | 4.712 | 2.153 | 2.559 | 0,893 |
+| GORE3 vs SKTI | 3.186 | 1.080 | 2.106 | 0,783 |
+
+O edgeR (quasi-likelihood) recuperou boa parte dos mesmos genes (interseção de 3.595, 1.833, 4.492 e 2.859 genes, na ordem da tabela); a concordância é a menor no SKTI vs Control, o contraste que também é o menos estável na sensibilidade (seção 3.7). Os genes mais significativos por padj do teste de Wald foram, no GORE3 vs Control, *MnM* (log2FC −3,0), *clu* (−2,9), LOC142974289 (−4,7), LOC142972971 (−9,7) e *bent* (−4,8), todos reprimidos; no GORE3 vs SKTI, *MnM*, *bent*, LOC142972971, LOC142974289 e *CPR23* (−7,4); na Benzamidine, LOC142980730 (+13,1), LOC142974267 (+7,4) e *sm* (+2,8) induzidos e *clu* e *MnM* reprimidos; no SKTI, LOC142975449 (−4,8), LOC142983130 (+6,9) e *vkg* (−3,4). (Nomes de genes são os do RefSeq; os "LOC" não têm símbolo.)
+
+**Figura 9.** Vulcões por contraste (`figuras/04_de/volcano_*.png`). **Figura 10.** Heatmaps dos 50 genes mais significativos por contraste (`figuras/04_de/heatmap_top50_*.png`). Tabelas: `figuras/04_de/tabelas/`.
+
+### 3.5 Enriquecimento funcional ✅
+
+O goseq (6.401 termos testados por conjunto) encontrou termos significativos (FDR < 0,05) em todos os conjuntos: Benzamidine 165 (up) e 361 (down), GORE3 vs Control 473 e 582, GORE3 vs SKTI 148 e 437, SKTI 72 e 135. Os termos mais significativos foram:
+
+- **Genes reprimidos em Benzamidine e em GORE3 (vs Control):** respiração celular e geração de metabólitos precursores e energia (Benzamidine; menor padj 3,1e-27) e membrana interna e complexos mitocondriais (GORE3; menor padj 3,4e-65).
+- **Genes induzidos em Benzamidine e em GORE3 (vs Control):** organização e montagem de cílio (menor padj 5,9e-38 e 1,4e-37).
+- **GORE3 vs SKTI:** reprimidos em cutícula de quitina e matriz extracelular de quitina (menor padj 6,2e-45), além do complexo mitocondrial; induzidos em ciclo celular mitótico (padj 1,3e-09).
+- **SKTI vs Control:** reprimidos em transporte de ânions e atividade de transportadores transmembrana (padj 9,8e-14); induzidos em ribossomo citosólico, cílio e decaimento de mRNA mediado por nonsense (padj 3,2e-09 a 5,8e-08).
+
+O fgsea (6.416 termos, ranking pela estatística de Wald) recuperou 772 (Benzamidine), 1.627 (GORE3 vs Control), 2.257 (GORE3 vs SKTI) e 797 (SKTI) termos com FDR < 0,05; a divisão por sinal do escore é 182/590, 953/674, 1.753/504 e 125/672 (positivo/negativo, respectivamente). Tabelas: `figuras/05_enriquecimento/tabelas/`.
+
+### 3.6 Genes compartilhados entre os tratamentos ✅
+
+Dos genes DE contra o Control, **1.325 são DE nos três tratamentos** (591 induzidos e 681 reprimidos em todos), e em 1.272 deles (96 %) o log2FC tem o mesmo sinal nos três. Benzamidine e GORE3 compartilham mais genes entre si que cada um com o SKTI (interseção só dos dois: 1.426; Benzamidine e SKTI: 545; GORE3 e SKTI: 278). Genes exclusivos: GORE3 1.683, Benzamidine 775, SKTI 363. A lista de genes de cada região está em `figuras/04_de/tabelas/venn_DE_vs_Control_genes.csv`.
+
+**Figura 11.** Diagrama de Venn dos genes DE (todos, induzidos, reprimidos) nos três contrastes contra o Control (`figuras/04_de/venn_DE_vs_Control.png`).
+
+### 3.7 Sensibilidade por réplica e por modelo ✅
+
+Fração dos genes DE do cenário completo que se mantém (Jaccard entre parênteses; correlação do log2FC ≥ 0,92 em todos os cenários):
+
+| Contraste | sem biblioteca 18 | sem biblioteca 11 | sem lote |
+|---|---:|---:|---:|
+| Benzamidine vs Control | 99,2 % (0,93) | 93,3 % (0,89) | 92,5 % (0,79) |
+| SKTI vs Control | 98,9 % (0,87) | **62,5 % (0,58)** | 91,7 % (0,81) |
+| GORE3 vs Control | 93,0 % (0,84) | 98,6 % (0,96) | 97,5 % (0,96) |
+| GORE3 vs SKTI | 88,1 % (0,72) | 79,1 % (0,65) | 94,5 % (0,85) |
+
+O **SKTI vs Control depende da biblioteca 11**: sem ela, só 62,5 % dos genes DE se mantêm (2.056 DE contra 2.936 no cenário completo; correlação de log2FC 0,925, a menor da tabela). O GORE3 vs SKTI, que usa o SKTI como referência, também é moderadamente sensível (79 % sem a 11; 88 % sem a 18). Como retirar uma réplica deixa só duas no grupo, parte da queda é perda de poder e não se separa aqui do efeito próprio da biblioteca 11 (que no PCA, seção 3.3, está distante de 12 e 13). Nenhuma amostra foi excluída. Tabela: `figuras/06_extras/tabelas/sensibilidade_de.csv`.
+
+### 3.8 Fatores de transcrição ✅
+
+Foram identificados **185 TFs** pelo critério de domínio de ligação a DNA (famílias mais frequentes: homeobox 53 genes, forkhead 19, zf-C4 16, bZIP 9 + 7). Os TFs estiveram **depletados** entre os genes reprimidos do GORE3 vs Control (24 observados, 38,8 esperados; razão 0,62; p bilateral 0,006; padj 0,025) e do GORE3 vs SKTI (18 contra 31,9; razão 0,56; padj 0,025); o controle pareado por decil de expressão manteve a depleção (nulo médio 38,2 e 31,8; p empírico 0,004 e 0,0045). Nos demais seis conjuntos não houve desvio com padj < 0,05 (razões de 0,55 a 1,26; menor padj entre eles 0,12). Tabelas: `figuras/06_extras/tabelas/tf_por_conjunto.csv` e `censo_familias_tf.csv`.
+
+### 3.9 Coexpressão (WGCNA) ✅
+
+A rede incluiu **13.455 genes**, *soft power* 20 (R² = 0,81) e **20 módulos** (maior: 1.733 genes; 27 genes em `grey`). Dos 84 pares módulo × grupo, 27 tiveram p < 0,05 e **16 padj < 0,05** (Fig. 12). Os módulos de maior associação e seus termos GO mais enriquecidos foram:
+
+| Módulo (genes) | Grupo (correlação; padj) | Termos GO mais enriquecidos |
+|---|---|---|
+| `brown` (1.585) | GORE3 (+0,91; 0,0008) | replicação e metabolismo de DNA, transição G1/S |
+| `green` (1.191) | GORE3 (−0,94; 0,0002) | cutícula de quitina, ribossomo mitocondrial |
+| `yellow` (1.246) | GORE3 (−0,77; 0,025) | complexo e membrana interna mitocondrial |
+| `red` (1.149) | GORE3 (+0,81; 0,013); Control (−0,77; 0,025) | ligação à cromatina, desenvolvimento de apêndice |
+| `pink` (550) | Benzamidine (+0,97; < 0,0001) | resposta a proteína mal enovelada no retículo endoplasmático (padj dos termos 0,015–0,03) |
+| `cyan` (303) | Benzamidine (−0,93; 0,0002) | nenhum termo significativo |
+| `tan` (326) | SKTI (+0,95; 0,0001) | cutícula e matriz extracelular de quitina |
+| `turquoise` (1.733) | Control (+0,89; 0,002) | transporte de ânions, metabolismo de carboidratos |
+| `grey60` (212) | Control (+0,87; 0,003) | catalase, degradação de peróxido de hidrogênio |
+
+Os módulos associados ao GORE3 coincidem em direção com o enriquecimento da DE (mitocôndria em baixa; ciclo celular em alta), e cutícula de quitina aparece em sentidos opostos em GORE3 (`green`) e SKTI (`tan`). O módulo `pink` (Benzamidine) sugere estresse de retículo endoplasmático, sinal que não apareceu nos termos da DE; tem enriquecimento fraco e deve ser tratado como hipótese. Com três réplicas por grupo, as correlações módulo–tratamento são facilmente altas e a rede é exploratória (seção 2.14). **Figura 12.** Heatmap módulo × tratamento (`figuras/06_extras/heatmap_modulo_tratamento.png`); dendrograma em `dendrograma_modulos.png`. Tabelas: `figuras/06_extras/tabelas/`.
+
+### 3.10 lncRNA ✅
+
+A montagem e a comparação com a anotação geraram 3.240 transcritos de classe `u` ou `x` com ≥ 200 nt; o CPC2 classificou **2.759 como não codificantes** (481 codificantes, descartados): **2.253 intergênicos e 506 antisense**, dos quais 1.264 (45,8 %) são multiexônicos. Após o filtro de expressão, 2.718 lncRNAs entraram no DESeq2; os testados (padj definido) e os DE (padj < 0,05, |log2FC| ≥ 1) foram:
+
+| Contraste | Testados | Up | Down |
+|---|---:|---:|---:|
+| Benzamidine vs Control | 2.045 | 171 | 201 |
+| SKTI vs Control | 2.045 | 161 | 152 |
+| GORE3 vs Control | 1.962 | 131 | 137 |
+| GORE3 vs SKTI | 2.045 | 125 | 180 |
+
+Tabelas: `figuras/06_extras/tabelas/lncrna_final.csv` (candidatos com tipo, éxons, comprimento e probabilidade codificante). Não houve filtro de homologia proteica (seção 2.15), de modo que parte dos candidatos pode ser codificante não detectada pelo CPC2.
+
+### 3.11 Splicing diferencial ✅
+
+O rMATS e o MAJIQ rodaram nos quatro contrastes. Genes com evento significativo (união dos métodos) e o cruzamento com os genes DE:
+
+| Contraste | rMATS | MAJIQ | União | Em DE *down* (p) | Em DE *up* (p) |
+|---|---:|---:|---:|---|---|
+| Benzamidine vs Control | 711 | 386 | 918 | 163 de 1.960 (0,080) | 101 de 2.111 (1,0) |
+| SKTI vs Control | 576 | 209 | 700 | 91 de 1.208 (0,0037) | 40 de 1.303 (1,0) |
+| GORE3 vs Control | 643 | 424 | 858 | **250 de 2.559 (2,6e-9)** | 92 de 2.153 (1,0) |
+| GORE3 vs SKTI | 732 | 331 | 892 | 147 de 2.106 (0,75) | 74 de 1.080 (0,74) |
+
+Genes com splicing alterado estão **sobre-representados entre os genes reprimidos do GORE3 vs Control** (p = 2,6e-9) e, mais fracamente, do SKTI vs Control (p = 0,0037); nos genes induzidos não há excesso. Os p-valores são unilaterais, **sem correção** para os oito testes por contraste (o do SKTI é o que mais perderia com a correção). As listas do rMATS e do MAJIQ concordam só em parte (a união é bem maior que cada lista isolada). Tabelas: `figuras/06_extras/tabelas/*_cross_reference.csv`.
+
+**Execução das camadas complementares.** Na primeira execução (12/12) o lncRNA e o splicing falharam por caminhos de arquivo obsoletos (FASTA e GFF inexistentes) e pelo módulo do rMATS fora do `PYTHONPATH`; o MAJIQ falhou depois por um GFF sem linhas `gene` e o contraste GORE3 vs SKTI do lncRNA por falta do pacote `ashr` no ambiente R. As quatro causas foram corrigidas (`scripts/run_extras.sh`, `bin/extras/gff_add_genes.py`, instalação do `r-ashr` no ambiente `r-analysis`) e as camadas reexecutadas até o fim (13/12/2026), sem alterar parâmetros de análise.
+
 
 ## 4. Discussão
 
@@ -122,7 +231,9 @@ As 12 bibliotecas foram alinhadas ao genoma com o STAR (2-pass). Cada biblioteca
 2. **n = 3 por grupo**: poder limitado; por isso a checagem com um segundo motor (edgeR) e o uso de GSEA sobre o ranking completo.
 3. **Biblioteca 18** estava como "FatBody" no transcriptoma de lagarta e aqui é GORE3; confirmar o tecido de origem.
 4. **Anotação funcional emprestada da lagarta** (mesmo genoma): cobertura GO/KO limitada à de um inseto não-modelo.
-5. **Fora do escopo desta versão:** splicing diferencial, coexpressão (WGCNA, instável com 12 amostras), lncRNA e fatores de transcrição.
+5. **Camadas complementares** (seções 3.7–3.11) são exploratórias: WGCNA com 12 amostras; lncRNA sem filtro de homologia; splicing com p-valores de cruzamento sem correção e concordância parcial entre rMATS e MAJIQ.
+8. **SKTI vs Control depende da biblioteca 11** (62,5 % dos genes DE mantidos sem ela) e GORE3 vs SKTI é moderadamente sensível (seção 3.7); a biblioteca 18 (GORE3) também se afasta do grupo no PCA. Nenhuma amostra foi excluída; a sensibilidade deve ser reportada junto com a DE.
+9. **Alinhador do splicing:** rMATS e MAJIQ usaram os BAMs do STAR, enquanto a lagarta usou subjunc (seção 2.16).
 6. **Estabilidade do servidor:** ao menos cinco falhas do STAR na etapa 2, em três amostras (seção 3.2), e quatro falhas do fastp na etapa 3 (seção 3.3). Todas concluíram em nova tentativa e a reprodutibilidade dos BAMs foi verificada (seções 3.2 e 3.3); a causa segue não confirmada.
 7. Limiares de QC do `stage_report.py` são valores de referência do autor do pipeline, ainda não calibrados com estes dados.
 
@@ -146,3 +257,4 @@ Só trabalhos cuja existência foi verificada no PubMed. Para decoy-aware (Salmo
 | 11/12/2026 | Criação; Métodos completos; Resultados 3.1 (QC) com figuras 1–2. |
 | 11/12/2026 | Resultados 3.2 (alinhamento e strandedness), figuras 3–4; registro das falhas do STAR. |
 | 12/12/2026 | Resultados 3.3 (quantificação e QC de amostra), figuras 5–8; verificação de reprodutibilidade dos BAMs na seção 3.2. |
+| 13/12/2026 | Resultados 3.4–3.11 (DE, enriquecimento, Venn, sensibilidade, TF, WGCNA, lncRNA, splicing), figuras 9–12; Métodos 2.12–2.16; limitações 5, 8 e 9. Resumo, Introdução e Discussão seguem pendentes. |

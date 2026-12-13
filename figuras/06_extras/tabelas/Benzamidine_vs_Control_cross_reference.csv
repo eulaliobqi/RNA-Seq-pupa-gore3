@@ -1,0 +1,4 @@
+contraste,regulacao,n_splicing_genes,n_de,overlap,universo,pvalor_hipergeometrico
+Benzamidine_vs_Control,up,918,2111,101,12207,0.9999999867592925
+Benzamidine_vs_Control,down,918,1960,163,12207,0.080234516866925
+Benzamidine_vs_Control,up+down,918,4071,264,12207,0.9991485351422175

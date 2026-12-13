@@ -1,0 +1,9 @@
+"contraste","direcao","n_genes","termos","n_sig"
+"Benzamidine_vs_Control","up",2111,6401,165
+"Benzamidine_vs_Control","down",1960,6401,361
+"GORE3_vs_Control","up",2153,6401,473
+"GORE3_vs_Control","down",2559,6401,582
+"GORE3_vs_SKTI","up",1080,6401,148
+"GORE3_vs_SKTI","down",2106,6401,437
+"SKTI_vs_Control","up",1303,6401,72
+"SKTI_vs_Control","down",1208,6401,135

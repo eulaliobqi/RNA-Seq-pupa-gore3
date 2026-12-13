@@ -1,0 +1,4 @@
+contraste,regulacao,n_splicing_genes,n_de,overlap,universo,pvalor_hipergeometrico
+GORE3_vs_SKTI,up,892,1080,74,12207,0.7439238484529914
+GORE3_vs_SKTI,down,892,2106,147,12207,0.7503783298680842
+GORE3_vs_SKTI,up+down,892,3186,221,12207,0.8351101227433497

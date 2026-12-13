@@ -1,0 +1,5 @@
+"contraste","deseq2","edger","intersecao","jaccard"
+"Benzamidine_vs_Control",4071,3831,3595,0.835
+"SKTI_vs_Control",2511,2063,1833,0.669
+"GORE3_vs_Control",4712,4808,4492,0.893
+"GORE3_vs_SKTI",3186,3324,2859,0.783

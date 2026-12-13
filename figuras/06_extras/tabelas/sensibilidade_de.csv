@@ -1,0 +1,17 @@
+"contraste","cenario","desenho","n_amostras","n_de_completo","n_de_cenario","interseccao","jaccard","frac_do_completo_mantida","cor_log2fc"
+"Benzamidine_vs_Control","completo","~lote + condition",12,4312,4312,4312,1,1,1
+"Benzamidine_vs_Control","sem_18","~lote + condition",11,4312,4553,4279,0.933,0.992,0.997
+"Benzamidine_vs_Control","sem_11","~lote + condition",11,4312,4214,4023,0.893,0.933,0.994
+"Benzamidine_vs_Control","sem_lote","~condition",12,4312,4763,3990,0.785,0.925,0.989
+"SKTI_vs_Control","completo","~lote + condition",12,2936,2936,2936,1,1,1
+"SKTI_vs_Control","sem_18","~lote + condition",11,2936,3295,2905,0.873,0.989,0.993
+"SKTI_vs_Control","sem_11","~lote + condition",11,2936,2056,1834,0.581,0.625,0.925
+"SKTI_vs_Control","sem_lote","~condition",12,2936,3101,2692,0.805,0.917,0.994
+"GORE3_vs_Control","completo","~lote + condition",12,4924,4924,4924,1,1,1
+"GORE3_vs_Control","sem_18","~lote + condition",11,4924,5091,4579,0.842,0.93,0.989
+"GORE3_vs_Control","sem_11","~lote + condition",11,4924,5007,4857,0.957,0.986,1
+"GORE3_vs_Control","sem_lote","~condition",12,4924,4885,4800,0.958,0.975,1
+"GORE3_vs_SKTI","completo","~lote + condition",12,3516,3516,3516,1,1,1
+"GORE3_vs_SKTI","sem_18","~lote + condition",11,3516,3864,3099,0.724,0.881,0.981
+"GORE3_vs_SKTI","sem_11","~lote + condition",11,3516,3531,2782,0.652,0.791,0.938
+"GORE3_vs_SKTI","sem_lote","~condition",12,3516,3737,3323,0.846,0.945,0.993

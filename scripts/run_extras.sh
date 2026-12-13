@@ -8,10 +8,10 @@ LAYER=${1:?uso: run_extras.sh tf|lncrna|wgcna|splicing}
 REPO=${REPO:-$HOME/RNA-Seq-pupa-gore3}
 RES=${RES:-$HOME/rna-seq-pupa/results}
 OUT=$RES/09_extras/$LAYER
+GFF=$OUT/genoma_com_genes.gff3   # gerado do GTF com gffread (o genomic.gff original nao existe mais)
 E=$HOME/miniforge3/envs
 GTF=$HOME/nova-analise-GORE3/results/P2_genoma_indices/genoma.fixed.gtf
-GFF=$HOME/vg_search/genome/ncbi_dataset/data/GCF_050436995.1/genomic.gff
-FASTA=$HOME/vg_search/genome/ncbi_dataset/data/GCF_050436995.1/GCF_050436995.1_ilAntGemm2_primary_genomic.fna
+FASTA=$HOME/rnaseq-Anticarsia-GORE3/genome_annotation/genoma.fa
 DE=$RES/06_de/deseq2
 SS=$REPO/assets/samplesheet.tsv
 CT=$REPO/assets/contrasts.tsv
@@ -85,8 +85,9 @@ PYEOF
     --samplesheet "$SS" --contrasts "$CT" --outdir lncrna_de
   ;;
 splicing)
-  RM=$E/rnaseq-tools/bin/rmats.py
+  RM="$E/rnaseq-tools/bin/python $E/rnaseq-tools/rMATS/rmats.py"
   mkdir -p rmats majiq
+  [ -s "$GFF" ] || { $E/rnaseq-tools/bin/gffread "$GTF" -o genoma_do_gtf.gff3 && $PY "$REPO/bin/extras/gff_add_genes.py" genoma_do_gtf.gff3 "$GFF"; }
   # --- rMATS: um por contraste (BAMs STAR 2-pass; ver nota no artigo) ---
   tail -n +2 "$CT" | while IFS=$'\t' read -r cid tr rf; do
     [ -s "rmats/$cid/out/SE.MATS.JC.txt" ] && continue

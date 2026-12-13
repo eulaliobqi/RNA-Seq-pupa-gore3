@@ -1,0 +1,4 @@
+contraste,regulacao,n_splicing_genes,n_de,overlap,universo,pvalor_hipergeometrico
+GORE3_vs_Control,up,858,2153,92,12207,0.9999999979277646
+GORE3_vs_Control,down,858,2559,250,12207,2.604899354868998e-09
+GORE3_vs_Control,up+down,858,4712,342,12207,0.22648058303439936

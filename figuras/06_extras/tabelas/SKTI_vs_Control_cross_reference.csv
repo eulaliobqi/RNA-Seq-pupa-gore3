@@ -1,0 +1,4 @@
+contraste,regulacao,n_splicing_genes,n_de,overlap,universo,pvalor_hipergeometrico
+SKTI_vs_Control,up,700,1303,40,12207,0.9999991853160404
+SKTI_vs_Control,down,700,1208,91,12207,0.0037092885447506806
+SKTI_vs_Control,up+down,700,2511,131,12207,0.9041356133899501

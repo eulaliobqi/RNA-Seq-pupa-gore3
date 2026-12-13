@@ -1,0 +1,65 @@
+modulo,termo,fold,padj
+black,cytosolic ribosome,11.7024192184064,8.28493212298487e-72
+black,cytoplasmic translation,10.7042536859102,1.97227445445682e-64
+black,structural constituent of ribosome,6.8151588845655,1.45536914310661e-44
+black,cytosolic large ribosomal subunit,12.2402662555368,1.56233156838017e-44
+black,ribosome,6.16723238678698,2.00021031303559e-43
+brown,DNA metabolic process,2.31875194407671,3.3988006267513e-20
+brown,DNA replication,3.28164012623768,6.60739080735095e-16
+brown,nuclear chromosome,2.39801962349669,2.21055557592323e-15
+brown,G1/S transition of mitotic cell cycle,3.88931085440071,1.31070680794499e-14
+brown,cell cycle G1/S phase transition,3.84837074014386,1.6066483239457e-14
+green,structural constituent of chitin-based cuticle,3.86879873551106,1.60147931853522e-20
+green,chitin-based extracellular matrix,3.7954770203453,2.71056918629099e-19
+green,organellar ribosome,5.74712855637513,2.71056918629099e-19
+green,mitochondrial translational elongation,6.17577617934974,2.71056918629099e-19
+green,mitochondrial ribosome,5.67617635197544,3.34081501864904e-19
+greenyellow,rRNA processing,6.29960412889859,1.20004405950113e-13
+greenyellow,ribosome biogenesis,5.33017975402081,1.56930477684986e-13
+greenyellow,preribosome,9.61047561709813,1.69750352457093e-12
+greenyellow,ribonucleoprotein complex biogenesis,4.07717147392042,3.53468573771773e-12
+greenyellow,rRNA metabolic process,5.59339850730579,7.0487410871019e-12
+grey60,catalase activity,33.8199152542373,2.24952858873344e-09
+grey60,hydrogen peroxide catabolic process,30.0621468926554,4.64532756779381e-09
+grey60,"oxidoreductase activity, acting on CH-OH group of donors",4.85475664104993,0.00168057452441905
+grey60,response to inactivity,20.0414312617702,0.00168057452441905
+grey60,response to ozone,30.0621468926554,0.00168057452441905
+lightcyan,heme binding,5.05846563361536,0.000515111191734583
+lightcyan,monooxygenase activity,5.5643121969769,0.004341643402742
+lightcyan,"oxidoreductase activity, acting on paired donors, with incorporation or reduction of molecular oxygen",4.67471996485834,0.00642427773466487
+lightcyan,iron ion binding,4.19279007157397,0.0121004923934809
+lightcyan,chitin-based extracellular matrix,4.17128858402744,0.0121004923934809
+pink,endoplasmic reticulum unfolded protein response,4.67985927880387,0.0146959791298008
+pink,endoplasmic reticulum to Golgi vesicle-mediated transport,3.5098944591029,0.0146959791298008
+pink,cellular response to unfolded protein,3.92504326609357,0.0280687588086186
+pink,IRE1-mediated unfolded protein response,6.41809272521674,0.0280687588086186
+pink,cellular response to topologically incorrect protein,3.57371072199568,0.0293839779223384
+purple,endosome,3.92787236575783,2.02045834989462e-17
+purple,Golgi apparatus subcompartment,3.69350169841973,1.12479838371616e-11
+purple,late endosome,5.28716216216216,1.03921974439732e-08
+purple,Golgi membrane,3.56977189955913,5.99809320519284e-08
+purple,vacuole,3.18671683046683,1.1569982006373e-07
+red,chromatin binding,2.45040556805694,4.25007704753113e-12
+red,appendage morphogenesis,2.45822734272515,2.73121979341502e-11
+red,appendage development,2.36606083334449,8.28743357550326e-11
+red,developmental growth,2.30340384962251,2.12523395758171e-10
+red,growth,2.20177544686891,1.08242021042208e-09
+salmon,"mRNA splicing, via spliceosome",3.12068384088676,0.0161064752151551
+salmon,mRNA processing,2.80771352505217,0.0161064752151551
+salmon,"RNA splicing, via transesterification reactions with bulged adenosine as nucleophile",3.02886588672349,0.0161064752151551
+salmon,RNA splicing,2.88612263715998,0.0161064752151551
+salmon,"RNA splicing, via transesterification reactions",2.98575035808686,0.0161064752151551
+tan,chitin-based extracellular matrix,4.49171678801308,4.82512292652153e-05
+tan,structural constituent of chitin-based cuticle,4.37942386831276,4.82512292652153e-05
+tan,extracellular matrix,3.23204713528617,0.00430296949890032
+tan,response to dexamethasone,7.47706514102178,0.0291790112794826
+turquoise,monoatomic anion transport,2.18965840382014,1.78883125457364e-11
+turquoise,carbohydrate metabolic process,2.04789292702578,1.90190049672533e-10
+turquoise,small molecule catabolic process,2.17142767453541,2.40608743283071e-10
+turquoise,obsolete organic anion transmembrane transporter activity,2.58667705793389,2.40608743283071e-10
+turquoise,monoatomic anion transmembrane transporter activity,2.37493063765109,2.40608743283071e-10
+yellow,mitochondrial protein-containing complex,5.46205554640549,1.36595635010081e-66
+yellow,mitochondrial inner membrane,4.38797626214845,3.26039827634087e-64
+yellow,mitochondrial envelope,3.80444516425935,2.80823778403916e-60
+yellow,organelle inner membrane,4.25337576330954,4.9346349173632e-60
+yellow,mitochondrial membrane,3.85156165670855,9.10755611630858e-58
