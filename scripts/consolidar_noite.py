@@ -7,7 +7,7 @@ RES = os.path.expanduser("~/rna-seq-pupa/results"); LOG = os.path.expanduser("~/
 L = []
 def sec(t): L.append(f"\n## {t}\n")
 def tab(df, n=20):
-    L.append(df.head(n).to_markdown(index=False) if hasattr(df, "to_markdown") else df.head(n).to_string(index=False))
+    L.append("```\n" + df.head(n).to_string(index=False) + "\n```")
 def rd(p, **k):
     try: return pd.read_csv(p, **k)
     except Exception: return None
